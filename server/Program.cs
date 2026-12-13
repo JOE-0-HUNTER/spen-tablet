@@ -6,7 +6,9 @@ using System.Buffers.Binary;
 using System.Diagnostics;
 using System.Net;
 using System.Net.Sockets;
-using InTheHand.Net.Sockets;
+using Windows.Devices.Bluetooth.Rfcomm;
+using Windows.Networking.Sockets;
+using Windows.Storage.Streams;
 
 static class Program
 {
@@ -47,18 +49,36 @@ static class Program
         Thread.Sleep(Timeout.Infinite);
     }
 
+    // Kept in fields so the garbage collector doesn't stop the Bluetooth service.
+    static RfcommServiceProvider? _btProvider;
+    static StreamSocketListener? _btListener;
+
     static void BluetoothLoop()
     {
         try
         {
-            var listener = new BluetoothListener(ServiceUuid) { ServiceName = "SPen Tablet" };
-            listener.Start();
-            Console.WriteLine("  Bluetooth: listening (pair the phone with this laptop first)");
-            while (true)
+            _btProvider = RfcommServiceProvider.CreateAsync(RfcommServiceId.FromUuid(ServiceUuid)).AsTask().GetAwaiter().GetResult();
+            _btListener = new StreamSocketListener();
+            _btListener.Control.QualityOfService = SocketQualityOfService.LowLatency;
+            _btListener.ConnectionReceived += (_, e) =>
             {
-                var client = listener.AcceptBluetoothClient();
-                StartSession(client.GetStream(), "Bluetooth", client);
-            }
+                var sock = e.Socket;
+                var stream = new DuplexStream(sock.InputStream.AsStreamForRead(0), sock.OutputStream.AsStreamForWrite(0));
+                StartSession(stream, $"Bluetooth {sock.Information.RemoteHostName?.DisplayName}", sock);
+            };
+            _btListener.BindServiceNameAsync(_btProvider.ServiceId.AsString(),
+                SocketProtectionLevel.BluetoothEncryptionAllowNullAuthentication).AsTask().GetAwaiter().GetResult();
+
+            // SDP service name attribute (0x100) so the service shows a readable name.
+            var name = System.Text.Encoding.UTF8.GetBytes("SPen Tablet");
+            var w = new DataWriter();
+            w.WriteByte(0x25); // text string, 1-byte length
+            w.WriteByte((byte)name.Length);
+            w.WriteBytes(name);
+            _btProvider.SdpRawAttributes.Add(0x100, w.DetachBuffer());
+
+            _btProvider.StartAdvertising(_btListener);
+            Console.WriteLine("  Bluetooth: listening (pair the phone with this laptop first)");
         }
         catch (Exception ex)
         {
@@ -109,7 +129,7 @@ static class Program
                 }
                 if (off > 0)
                 {
-                    Buffer.BlockCopy(buf, off, buf, 0, have - off);
+                    System.Buffer.BlockCopy(buf, off, buf, 0, have - off);
                     have -= off;
                 }
             }
@@ -156,5 +176,26 @@ static class Program
                 lock (stream) { stream.Write(p); stream.Flush(); }
                 break;
         }
+    }
+}
+
+/// Joins the separate read and write streams of a WinRT socket into one Stream.
+sealed class DuplexStream(Stream input, Stream output) : Stream
+{
+    public override bool CanRead => true;
+    public override bool CanWrite => true;
+    public override bool CanSeek => false;
+    public override long Length => throw new NotSupportedException();
+    public override long Position { get => throw new NotSupportedException(); set => throw new NotSupportedException(); }
+    public override int Read(byte[] buffer, int offset, int count) => input.Read(buffer, offset, count);
+    public override void Write(byte[] buffer, int offset, int count) => output.Write(buffer, offset, count);
+    public override void Write(ReadOnlySpan<byte> buffer) => output.Write(buffer);
+    public override void Flush() => output.Flush();
+    public override long Seek(long offset, SeekOrigin origin) => throw new NotSupportedException();
+    public override void SetLength(long value) => throw new NotSupportedException();
+    protected override void Dispose(bool disposing)
+    {
+        if (disposing) { input.Dispose(); output.Dispose(); }
+        base.Dispose(disposing);
     }
 }

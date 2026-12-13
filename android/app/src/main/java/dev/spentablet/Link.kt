@@ -1,7 +1,6 @@
 package dev.spentablet
 
 import android.annotation.SuppressLint
-import android.bluetooth.BluetoothAdapter
 import android.bluetooth.BluetoothDevice
 import android.os.Process
 import java.io.Closeable
@@ -125,7 +124,6 @@ class Link private constructor(
     companion object {
         @SuppressLint("MissingPermission")
         fun bluetooth(device: BluetoothDevice): Link {
-            BluetoothAdapter.getDefaultAdapter()?.cancelDiscovery()
             val s = device.createRfcommSocketToServiceRecord(Proto.SERVICE_UUID)
             s.connect()
             return Link(s.inputStream, s.outputStream, s, "Bluetooth · ${device.name}")

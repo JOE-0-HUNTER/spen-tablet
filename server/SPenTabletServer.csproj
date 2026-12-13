@@ -15,7 +15,4 @@
     <TieredPGO>true</TieredPGO>
     <AssemblyName>SPenTabletServer</AssemblyName>
   </PropertyGroup>
-  <ItemGroup>
-    <PackageReference Include="InTheHand.Net.Bluetooth" Version="4.2.5" />
-  </ItemGroup>
 </Project>
