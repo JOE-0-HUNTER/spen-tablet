@@ -35,12 +35,15 @@ class MainActivity : Activity() {
     private fun build() {
         list.removeAllViews()
         heading("SPen Tablet")
+        note("Version " + packageManager.getPackageInfo(packageName, 0).versionName)
         note("Start SPenTabletServer.exe on the laptop, then choose a connection.")
 
         heading("Bluetooth")
+        val btPerms = arrayOf(Manifest.permission.BLUETOOTH_CONNECT, Manifest.permission.BLUETOOTH_SCAN)
         if (Build.VERSION.SDK_INT >= 31 &&
-            checkSelfPermission(Manifest.permission.BLUETOOTH_CONNECT) != PackageManager.PERMISSION_GRANTED) {
-            button("Allow Bluetooth access") { requestPermissions(arrayOf(Manifest.permission.BLUETOOTH_CONNECT), 1) }
+            btPerms.any { checkSelfPermission(it) != PackageManager.PERMISSION_GRANTED }) {
+            note("Allow \"Nearby devices\" so the app can connect over Bluetooth.")
+            button("Allow Bluetooth access") { requestPermissions(btPerms, 1) }
         } else {
             pairedDevices()
         }
