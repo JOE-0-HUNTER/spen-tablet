@@ -30,6 +30,7 @@ static class Program
 
         try { Process.GetCurrentProcess().PriorityClass = ProcessPriorityClass.High; } catch { }
 
+        try { Console.Title = "SPen Tablet"; } catch { }
         _injector = Injector.Create(allMonitors, forceMouse);
 
         Console.WriteLine("SPen Tablet server");

@@ -1,0 +1,16 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp" android:height="108dp"
+    android:viewportWidth="108" android:viewportHeight="108">
+    <!-- tablet -->
+    <path android:strokeColor="#FFFFFF" android:strokeWidth="4"
+        android:pathData="M36,36H72A6,6 0 0 1 78,42V66A6,6 0 0 1 72,72H36A6,6 0 0 1 30,66V42A6,6 0 0 1 36,36Z" />
+    <!-- stroke being drawn -->
+    <path android:strokeColor="#C7D2FE" android:strokeWidth="3.5" android:strokeLineCap="round"
+        android:pathData="M38,63C43,52 48,66 56,55" />
+    <!-- pen, with a thin outline in the background colour to separate it from the tablet -->
+    <path android:fillColor="#FFFFFF" android:strokeColor="#6A4BEE" android:strokeWidth="3"
+        android:strokeLineJoin="round"
+        android:pathData="M65.9,50.76L80,36.6L74.4,31L60.24,45.1ZM56,55L64.27,51.25L59.75,46.73Z" />
+    <path android:fillColor="#FFFFFF"
+        android:pathData="M65.9,50.76L80,36.6L74.4,31L60.24,45.1ZM56,55L64.27,51.25L59.75,46.73Z" />
+</vector>

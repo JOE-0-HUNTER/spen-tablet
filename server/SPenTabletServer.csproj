@@ -14,5 +14,10 @@
     <InvariantGlobalization>true</InvariantGlobalization>
     <TieredPGO>true</TieredPGO>
     <AssemblyName>SPenTabletServer</AssemblyName>
+    <ApplicationIcon>app.ico</ApplicationIcon>
+    <Product>SPen Tablet</Product>
+    <AssemblyTitle>SPen Tablet</AssemblyTitle>
+    <Description>SPen Tablet server</Description>
+    <Version>1.0.0</Version>
   </PropertyGroup>
 </Project>
